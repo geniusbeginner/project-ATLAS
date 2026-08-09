@@ -21,14 +21,18 @@ pulls the change. A silent edit here breaks integration for everyone.
 ## Universal Standards (everyone, no exceptions)
 
 ```
-Python   : 3.11              (check: python --version)
+Python   : 3.11 or 3.14      (check: python --version)
 Node     : 18 or 20          (check: node --version)
-LLM model: llama3-8b-8192    (nobody changes this string)
+LLM model: "openai/gpt-oss-20b"    (nobody changes this string)
 Region   : "IN" for pytrends, "in" for SerpAPI
-Currency : always ₹
+Currency : always Rs
 Agents   : plain def, NOT async def (backend runs them in threads)
 Secrets  : real keys go in .env ONLY — .env is NEVER committed
 ```
+
+NOTE ON PYTHON: 3.11 and 3.14 both work, BUT you MUST use the pinned
+groq==1.6.0 below. The older groq==0.9.0 crashes on Python 3.14 with a
+"proxies" error. If in doubt, just run: pip install --upgrade groq httpx
 
 Pinned `requirements.txt` (identical on all machines):
 
@@ -38,7 +42,8 @@ uvicorn==0.29.0
 pytrends==4.9.2
 praw==7.7.1
 requests==2.31.0
-groq==0.9.0
+groq==1.6.0
+httpx==0.28.1
 python-dotenv==1.0.1
 ```
 
@@ -86,7 +91,7 @@ API failure (return fallback values, never crash, never return None).
 # competitive_agent(competitor_name, product_name, category) -> dict
 {
     "competitor_products": [ {"name": str, "price": str, "source": str}, ... ],
-    "price_range"        : str,     # e.g. "₹349 - ₹899" or "N/A"
+    "price_range"        : str,     # e.g. "Rs 349 - Rs 899" or "N/A"
     "giant_listings"     : int,
     "msme_listings"      : int
 }
@@ -100,6 +105,8 @@ agents run, so `groq_engine` has the competitor name available.
 ## Contract 3 — Final JSON (Person 1 produces → Person 3 consumes)
 
 Every key below must be present. Person 3's cards read these keys directly.
+All values are STRINGS except the market_presence numbers and the counts.
+groq_engine forces the number fields to the correct type before returning.
 
 ```json
 {
@@ -169,7 +176,7 @@ NON-NEGOTIABLE RULES:
    return the correct shape with fallback values. Never crash, never
    return None.
 7. Agents are plain def, NOT async def.
-8. Currency is ₹. Model is llama3-8b-8192. Region is IN.
+8. Currency is Rs. Model is openai/gpt-oss-20b. Region is IN.
 
 [then paste the relevant contracts from CONTRACTS.md]
 
@@ -224,11 +231,12 @@ npm start                   # -> http://localhost:3000
 ## Fast Failure Guide
 
 ```
-422 error       → form field names ≠ Contract 1 names
+422 error       → form field names != Contract 1 names
 500 error       → an agent crashed; run each agent standalone to find it
-blank cards     → JSON keys ≠ Contract 3 keys; console.log(report) & compare
+blank cards     → JSON keys != Contract 3 keys; console.log(report) & compare
 bad JSON        → groq_engine clean step failed; print raw before parsing
 pytrends 429    → rate-limited; market_agent must return fallback, not crash
 CORS error      → check CORSMiddleware allow_origins=["*"] is in main.py
 SerpAPI 0 left  → 100 searches/month cap hit; use stub agent for volume testing
+proxies error   → old groq on Python 3.14; run: pip install --upgrade groq httpx
 ```
