@@ -7,7 +7,7 @@ load_dotenv()
 SERP_URL = "https://serpapi.com/search"
 
 # ---- Set this to True to skip real API calls and save SerpAPI credits ----
-USE_MOCK = True
+USE_MOCK = False
 
 
 def _google_search(query: str):

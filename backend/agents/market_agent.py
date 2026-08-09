@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-USE_MOCK = True
+USE_MOCK = False
 
 
 def market_agent(product_name: str, competitor_name: str, region: str) -> dict:

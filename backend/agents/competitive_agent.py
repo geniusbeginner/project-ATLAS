@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 SERP_URL = "https://serpapi.com/search"
-USE_MOCK = True
+USE_MOCK = False
 
 
 def _shopping_search(query: str):
