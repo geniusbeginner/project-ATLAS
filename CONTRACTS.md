@@ -82,7 +82,7 @@ API failure (return fallback values, never crash, never return None).
     "headlines"         : [str, str, str]   # always exactly 3
 }
 
-# customer_agent(product_name, competitor_name) -> dict
+# customer_agent(product_name, competitor_name, category) -> dict
 {
     "complaints": [str, str, str],  # always exactly 3
     "gaps"      : [str, str, str]   # always exactly 3
